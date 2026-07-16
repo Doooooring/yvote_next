@@ -3,6 +3,7 @@ import { GetStaticProps } from 'next';
 import styled from 'styled-components';
 
 import { ADMINJAE2_STORAGE_KEY, isAdminJae2Password } from '@components/admin/adminjae2Auth';
+import Board from '@components/adminjae2/Board';
 import HeadMeta from '@components/common/HeadMeta';
 
 export const getStaticProps: GetStaticProps = async () => {
@@ -56,11 +57,7 @@ export default function AdminJae2() {
                     Lock
                   </button>
                 </div>
-                {/* TODO: step1·2 자료 분배(기존 뉴스에 삽입 / 새 뉴스 생성) UI */}
-                <div className="adminjae2-placeholder">
-                  <h2>자료 분배 UI</h2>
-                  <p>여기에 step1·2에서 온 자료를 기존 뉴스에 넣거나 새 뉴스로 만드는 화면이 들어갑니다.</p>
-                </div>
+                <Board />
               </>
             ) : (
               <form className="adminjae2-login" onSubmit={handleSubmit}>

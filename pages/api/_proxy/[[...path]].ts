@@ -24,7 +24,8 @@ const INTERNAL_API_URL = apiBaseUrl();
 const ADMIN_TOKEN = process.env.YVOTE_ADMIN_TOKEN;
 const IS_DEV = process.env.NODE_ENV !== 'production';
 const SHOULD_INJECT = IS_DEV && !!ADMIN_TOKEN;
-const ADMINJAE2_OPEN_PATHS = ['proposed-action', 'incident'];
+// proposed-action/incident 백엔드가 제거되어 열린 경로 없음 (자리 유지 — 필요 시 추가)
+const ADMINJAE2_OPEN_PATHS: string[] = [];
 
 const HOP_BY_HOP = new Set([
   'connection',
