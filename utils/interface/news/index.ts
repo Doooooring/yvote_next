@@ -53,6 +53,7 @@ export enum NewsType {
   election = 'election',
   weekly = 'weekly',
   investigation = 'investigation',
+  impeachment = 'impeachment',
   budget = 'budget',
   economics = 'economics',
   plenary = 'plenary',
@@ -86,6 +87,8 @@ export const newsTypesToKor = (newsType: NewsType) => {
       return '북한';
     case NewsType.investigation:
       return '조사';
+    case NewsType.impeachment:
+      return '탄핵';
     case NewsType.budget:
       return '예산';
     case NewsType.economics:
