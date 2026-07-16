@@ -8,7 +8,6 @@ import DebateNewsLayout from './debate';
 import DefaultNewsLayout from './default';
 import DiplomatNewsLayout from './diplomat';
 import EconomicsNewsLayout from './economics';
-import ElectionNewsLayout from './election';
 import ExecutiveNewsLayout from './executive';
 import GovernNewsLayout from './govern';
 import InvestigationNewsLayout from './investigation';
@@ -32,8 +31,6 @@ export function renderNewsByType(news: NewsInView) {
       return <DiplomatNewsLayout news={news} />;
     case NewsType.economics:
       return <EconomicsNewsLayout news={news} />;
-    case NewsType.election:
-      return <ElectionNewsLayout news={news} />;
     case NewsType.executive:
       return <ExecutiveNewsLayout news={news} />;
     case NewsType.govern:

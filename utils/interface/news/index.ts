@@ -50,7 +50,6 @@ export enum NewsType {
   diplomat = 'diplomat',
   govern = 'govern',
   debate = 'debate',
-  election = 'election',
   weekly = 'weekly',
   investigation = 'investigation',
   impeachment = 'impeachment',
@@ -77,8 +76,6 @@ export const newsTypesToKor = (newsType: NewsType) => {
       return '행정';
     case NewsType.debate:
       return '논평';
-    case NewsType.election:
-      return '선거';
     case NewsType.weekly:
       return '주간';
     case NewsType.specialcounsel:
