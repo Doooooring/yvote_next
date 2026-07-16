@@ -33,6 +33,7 @@ export default function Board() {
   const [monday, setMonday] = useState<string>('');
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [manualDrafts, setManualDrafts] = useState<Draft[]>([]);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [dragItem, setDragItem] = useState<S2Item | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [submitMsg, setSubmitMsg] = useState('');
@@ -96,23 +97,38 @@ export default function Board() {
     setDragItem((e.active.data.current?.item as S2Item) ?? null);
   }, []);
 
-  const onDragEnd = useCallback((e: DragEndEvent) => {
-    setDragItem(null);
-    const overId = e.over?.id ? String(e.over.id) : null;
-    const item = e.active.data.current?.item as S2Item | undefined;
-    if (!overId || !item) return;
-    let target: Assignment['target'] | null = null;
-    if (overId.startsWith('db-')) {
-      target = { kind: 'db', newsId: Number(overId.slice(3)), title: '' };
-    } else if (overId.startsWith('draft-')) {
-      target = { kind: 'draft', draftId: overId.slice(6), title: '' };
-    }
-    if (!target) return;
-    const fixed = target;
-    setAssignments((prev) => [
-      ...prev.filter((a) => a.itemId !== item._step3_id),
-      { itemId: item._step3_id, target: fixed },
-    ]);
+  const onDragEnd = useCallback(
+    (e: DragEndEvent) => {
+      setDragItem(null);
+      const overId = e.over?.id ? String(e.over.id) : null;
+      const item = e.active.data.current?.item as S2Item | undefined;
+      if (!overId || !item) return;
+      let target: Assignment['target'] | null = null;
+      if (overId.startsWith('db-')) {
+        target = { kind: 'db', newsId: Number(overId.slice(3)), title: '' };
+      } else if (overId.startsWith('draft-')) {
+        target = { kind: 'draft', draftId: overId.slice(6), title: '' };
+      }
+      if (!target) return;
+      const fixed = target;
+      // 다중선택 상태에서 선택된 카드를 끌면 선택 전체가 함께 배정된다
+      const ids = selectedIds.has(item._step3_id) ? [...selectedIds] : [item._step3_id];
+      setAssignments((prev) => [
+        ...prev.filter((a) => !ids.includes(a.itemId)),
+        ...ids.map((id) => ({ itemId: id, target: fixed })),
+      ]);
+      if (selectedIds.has(item._step3_id)) setSelectedIds(new Set());
+    },
+    [selectedIds],
+  );
+
+  const toggleSelect = useCallback((id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }, []);
 
   const unassign = useCallback((itemId: string) => {
@@ -263,6 +279,9 @@ export default function Board() {
               unassigned={unassigned}
               step2Items={week.data?.step2Items ?? []}
               step1Items={week.data?.step1Items ?? []}
+              selectedIds={selectedIds}
+              onToggleSelect={toggleSelect}
+              onClearSelect={() => setSelectedIds(new Set())}
             />
           </Pane>
           <Pane>
@@ -282,7 +301,13 @@ export default function Board() {
           </Pane>
         </Panes>
         <DragOverlay dropAnimation={null}>
-          {dragItem ? <Ghost>{dragItem.title}</Ghost> : null}
+          {dragItem ? (
+            <Ghost>
+              {selectedIds.has(dragItem._step3_id) && selectedIds.size > 1
+                ? `${selectedIds.size}건 함께 이동 — ${dragItem.title}`
+                : dragItem.title}
+            </Ghost>
+          ) : null}
         </DragOverlay>
       </DndContext>
       {modalOpen ? (

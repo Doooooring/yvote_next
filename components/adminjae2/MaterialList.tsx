@@ -1,10 +1,10 @@
-/** 좌측 절반 — 자료 목록. 미분류(드래그 가능) / step2 / step1 열람 탭. */
+/** 좌측 절반 — 자료 목록. 미분류(체크박스 다중선택 + 드래그) / step2 / step1 열람 탭. */
 import { useMemo, useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import styled from 'styled-components';
 
 import type { S2Item } from './types';
-import { ACCENT, FilterInput, INK, MUTED, PaneScroll, SmallNote, TabButton, TabRow, cardBase } from './ui';
+import { ACCENT, ACCENT_BG, FilterInput, INK, MUTED, PaneScroll, SmallNote, TabButton, TabRow, cardBase } from './ui';
 
 type Tab = 'unassigned' | 'step2' | 'step1';
 
@@ -12,9 +12,22 @@ interface Props {
   unassigned: S2Item[];
   step2Items: S2Item[];
   step1Items: S2Item[];
+  selectedIds: Set<string>;
+  onToggleSelect: (id: string) => void;
+  onClearSelect: () => void;
 }
 
-function ItemCard({ item, draggable }: { item: S2Item; draggable: boolean }) {
+function ItemCard({
+  item,
+  draggable,
+  selected,
+  onToggleSelect,
+}: {
+  item: S2Item;
+  draggable: boolean;
+  selected: boolean;
+  onToggleSelect?: (id: string) => void;
+}) {
   const [open, setOpen] = useState(false);
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: item._step3_id,
@@ -23,15 +36,32 @@ function ItemCard({ item, draggable }: { item: S2Item; draggable: boolean }) {
   });
 
   return (
-    <Card ref={setNodeRef} $dragging={isDragging} $draggable={draggable} {...listeners} {...attributes}>
-      <div className="head">
-        <span className="src">{item.source}</span>
-        <span className="date">{item.date}</span>
-        {item.subject ? <span className="subj">{item.subject}</span> : null}
+    <Card ref={setNodeRef} $dragging={isDragging} $draggable={draggable} $selected={selected}>
+      <div className="row">
+        {draggable && onToggleSelect ? (
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={() => onToggleSelect(item._step3_id)}
+            onPointerDown={(e) => e.stopPropagation()}
+          />
+        ) : null}
+        <div className="draggable" {...listeners} {...attributes}>
+          <div className="head">
+            <span>{item.source}</span>
+            <span>{item.date}</span>
+            {item.subject ? <span>{item.subject}</span> : null}
+          </div>
+          <button
+            type="button"
+            className="title"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {item.title || '(제목 없음)'}
+          </button>
+        </div>
       </div>
-      <button type="button" className="title" onClick={() => setOpen((v) => !v)}>
-        {item.title || '(제목 없음)'}
-      </button>
       {open ? (
         <div className="body">
           {item.body || '(본문 없음)'}
@@ -48,7 +78,14 @@ function ItemCard({ item, draggable }: { item: S2Item; draggable: boolean }) {
   );
 }
 
-export default function MaterialList({ unassigned, step2Items, step1Items }: Props) {
+export default function MaterialList({
+  unassigned,
+  step2Items,
+  step1Items,
+  selectedIds,
+  onToggleSelect,
+  onClearSelect,
+}: Props) {
   const [tab, setTab] = useState<Tab>('unassigned');
   const [filter, setFilter] = useState('');
 
@@ -71,12 +108,26 @@ export default function MaterialList({ unassigned, step2Items, step1Items }: Pro
         <TabButton $active={tab === 'step1'} onClick={() => setTab('step1')}>
           step1 {step1Items.length}
         </TabButton>
+        {selectedIds.size > 0 ? (
+          <SelectInfo>
+            {selectedIds.size}건 선택 — 아무거나 드래그하면 함께 이동
+            <button type="button" onClick={onClearSelect}>
+              해제
+            </button>
+          </SelectInfo>
+        ) : null}
       </TabRow>
       <FilterInput placeholder="제목/주체 필터" value={filter} onChange={(e) => setFilter(e.target.value)} />
       {tab !== 'unassigned' ? <SmallNote>열람 전용 — 드래그는 미분류 탭에서.</SmallNote> : null}
       <PaneScroll>
         {filtered.map((item) => (
-          <ItemCard key={`${tab}-${item._step3_id}`} item={item} draggable={tab === 'unassigned'} />
+          <ItemCard
+            key={`${tab}-${item._step3_id}`}
+            item={item}
+            draggable={tab === 'unassigned'}
+            selected={selectedIds.has(item._step3_id)}
+            onToggleSelect={tab === 'unassigned' ? onToggleSelect : undefined}
+          />
         ))}
         {filtered.length === 0 ? <SmallNote>표시할 자료가 없습니다.</SmallNote> : null}
       </PaneScroll>
@@ -84,10 +135,29 @@ export default function MaterialList({ unassigned, step2Items, step1Items }: Pro
   );
 }
 
-const Card = styled.div<{ $dragging: boolean; $draggable: boolean }>`
+const Card = styled.div<{ $dragging: boolean; $draggable: boolean; $selected: boolean }>`
   ${cardBase}
   opacity: ${({ $dragging }) => ($dragging ? 0.35 : 1)};
-  cursor: ${({ $draggable }) => ($draggable ? 'grab' : 'default')};
+  border-color: ${({ $selected }) => ($selected ? ACCENT : INK)};
+  border-width: ${({ $selected }) => ($selected ? '2px' : '1px')};
+  background: ${({ $selected }) => ($selected ? ACCENT_BG : '#ffffff')};
+
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+
+    input[type='checkbox'] {
+      margin-top: 3px;
+      accent-color: ${ACCENT};
+    }
+  }
+
+  .draggable {
+    flex: 1;
+    min-width: 0;
+    cursor: ${({ $draggable }) => ($draggable ? 'grab' : 'default')};
+  }
 
   .head {
     display: flex;
@@ -131,5 +201,25 @@ const Card = styled.div<{ $dragging: boolean; $draggable: boolean }>`
     a {
       color: ${ACCENT};
     }
+  }
+`;
+
+const SelectInfo = styled.span`
+  margin-left: auto;
+  align-self: center;
+  font-size: 12px;
+  color: ${ACCENT};
+  font-weight: 700;
+  padding-right: 8px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  button {
+    appearance: none;
+    border: 1px solid ${INK};
+    background: #fff;
+    font-size: 11px;
+    cursor: pointer;
   }
 `;
