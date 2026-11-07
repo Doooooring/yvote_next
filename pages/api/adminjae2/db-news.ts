@@ -10,7 +10,7 @@ import { apiBase, devOnly } from '@utils/server/adminjae2';
  */
 const ASSEMBLY_TYPES = ['bill', 'plenary', 'budget', 'specialcounsel', 'investigation', 'impeachment'];
 const PRESIDENT_TYPES = [
-  'executive', 'cabinet', 'diplomat', 'govern', 'debate',
+  'executive', 'cabinet', 'diplomat', 'govern', 'debate', 'personnel',
   'weekly', 'northkorea', 'economics', 'others',
 ];
 

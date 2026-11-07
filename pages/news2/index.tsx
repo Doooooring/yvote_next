@@ -29,6 +29,7 @@ const TYPE_ORDER: NewsType[] = [
   NewsType.plenary,
   NewsType.diplomat,
   NewsType.debate,
+  NewsType.personnel,
   NewsType.executive,
   NewsType.budget,
   NewsType.economics,

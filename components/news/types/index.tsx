@@ -12,6 +12,7 @@ import ExecutiveNewsLayout from './executive';
 import GovernNewsLayout from './govern';
 import InvestigationNewsLayout from './investigation';
 import OthersNewsLayout from './others';
+import PersonnelNewsLayout from './personnel';
 import PlenaryNewsLayout from './plenary';
 import WeeklyNewsLayout from './weekly';
 
@@ -39,6 +40,8 @@ export function renderNewsByType(news: NewsInView) {
       return <InvestigationNewsLayout news={news} />;
     case NewsType.others:
       return <OthersNewsLayout news={news} />;
+    case NewsType.personnel:
+      return <PersonnelNewsLayout news={news} />;
     case NewsType.plenary:
       return <PlenaryNewsLayout news={news} />;
     case NewsType.weekly:
