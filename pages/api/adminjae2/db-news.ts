@@ -8,7 +8,15 @@ import { apiBase, devOnly } from '@utils/server/adminjae2';
  *   - president: 대통령 임기 scope 타입들 × [start, end]
  *   - ccourt: constitution 전체 (기간 필터 없음 — 사용자 지시)
  */
-const ASSEMBLY_TYPES = ['bill', 'plenary', 'budget', 'specialcounsel', 'investigation', 'impeachment'];
+const ASSEMBLY_TYPES = [
+  'bill',
+  'plenary',
+  'budget',
+  'specialcounsel',
+  'investigation',
+  'inspection',
+  'impeachment',
+];
 const PRESIDENT_TYPES = [
   'executive', 'cabinet', 'diplomat', 'govern', 'debate', 'personnel',
   'weekly', 'northkorea', 'economics', 'others',

@@ -36,6 +36,7 @@ const TYPE_ORDER: NewsType[] = [
   NewsType.specialcounsel,
   NewsType.northkorea,
   NewsType.investigation,
+  NewsType.inspection,
   NewsType.constitution,
   NewsType.others,
 ];

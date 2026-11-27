@@ -53,6 +53,7 @@ export enum NewsType {
   personnel = 'personnel',
   weekly = 'weekly',
   investigation = 'investigation',
+  inspection = 'inspection',
   impeachment = 'impeachment',
   budget = 'budget',
   economics = 'economics',
@@ -87,6 +88,8 @@ export const newsTypesToKor = (newsType: NewsType) => {
       return '북한';
     case NewsType.investigation:
       return '조사';
+    case NewsType.inspection:
+      return '국감';
     case NewsType.impeachment:
       return '탄핵';
     case NewsType.budget:
@@ -110,6 +113,8 @@ export const newsTypesToKorFull = (newsType: NewsType) => {
       return '정상외교';
     case NewsType.investigation:
       return '국정조사';
+    case NewsType.inspection:
+      return '국정감사';
     case NewsType.constitution:
       return '헌법재판소';
     case NewsType.specialcounsel:
@@ -128,11 +133,19 @@ export enum CommentQualification {
   ETC = 3,
 }
 
+// 타임라인 한 줄의 덧붙임 — 모든 뉴스 타입 공용 형식. 쓰는 화면만 필요한 property를 골라 쓴다.
+//   items: 줄 아래 펼쳐 보는 작은 목록(국감 감사 줄의 피감기관 등)
+export interface TimelineDetail {
+  items?: string[];
+  [key: string]: unknown;
+}
+
 export interface Timeline {
   id: number;
   date: string;
   title: string;
   commentType: commentType;
+  detail?: TimelineDetail | null;
 }
 
 export interface NewsSummary {

@@ -24,6 +24,8 @@ export interface DraftComment {
 export interface TimelineEntry {
   date: string;
   title: string;
+  commentType?: string;
+  detail?: { items?: string[]; [key: string]: unknown } | null; // 공용 덧붙임(펼침 목록 등) — 그대로 넘긴다
 }
 
 export interface DraftNews {

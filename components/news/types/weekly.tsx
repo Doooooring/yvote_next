@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import styled from 'styled-components';
 
 import CommentTypeIcon from '@components/common/CommentTypeIcon';
-import TimelineList from '@components/news/timeline';
+import TimelineList, { groupTimeline } from '@components/news/timeline';
 import { useCommentModal } from '@utils/hook/news/useCommentModal_NewsDetail';
 import { commentType } from '@utils/interface/news';
 import { getCommentTypeRank } from '@utils/interface/news/comment';
@@ -12,23 +12,7 @@ import { NewsTypeLayoutProps } from './default';
 
 export default function WeeklyNewsLayout({ news }: NewsTypeLayoutProps) {
   const { showCommentModal } = useCommentModal();
-  const timelineGroups = useMemo(() => {
-    const groups: Record<string, Array<{ title: string; type: commentType }>> = {};
-    (news.timeline ?? []).forEach((tl) => {
-      const dateKey = tl.date ? getDotDateForm(tl.date) : '날짜 미상';
-      const titles = tl.title
-        .split('$')
-        .map((t) => t.trim())
-        .filter(Boolean);
-      if (!groups[dateKey]) {
-        groups[dateKey] = [];
-      }
-      titles.forEach((title) => {
-        groups[dateKey].push({ title, type: tl.commentType ?? commentType.기타 });
-      });
-    });
-    return Object.entries(groups);
-  }, [news.timeline]);
+  const timelineGroups = useMemo(() => groupTimeline(news.timeline), [news.timeline]);
   const commentTypes = useMemo(
     () =>
       [...(news.comments ?? [])].sort(

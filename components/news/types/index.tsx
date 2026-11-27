@@ -10,6 +10,7 @@ import DiplomatNewsLayout from './diplomat';
 import EconomicsNewsLayout from './economics';
 import ExecutiveNewsLayout from './executive';
 import GovernNewsLayout from './govern';
+import InspectionNewsLayout from './inspection';
 import InvestigationNewsLayout from './investigation';
 import OthersNewsLayout from './others';
 import PersonnelNewsLayout from './personnel';
@@ -36,6 +37,8 @@ export function renderNewsByType(news: NewsInView) {
       return <ExecutiveNewsLayout news={news} />;
     case NewsType.govern:
       return <GovernNewsLayout news={news} />;
+    case NewsType.inspection:
+      return <InspectionNewsLayout news={news} />;
     case NewsType.investigation:
       return <InvestigationNewsLayout news={news} />;
     case NewsType.others:
