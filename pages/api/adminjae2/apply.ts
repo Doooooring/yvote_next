@@ -7,8 +7,8 @@ import { devOnly, weekDir } from '@utils/server/adminjae2';
  * POST /api/adminjae2/apply — submit 결과를 apply-request.json으로 저장만 한다.
  *
  * 실제 DB 반영은 사용자가 검수 후 직접:
- *   python "db edit functions/apply_week_plan.py" <monday>            # dry-run
- *   python "db edit functions/apply_week_plan.py" <monday> --execute  # 반영
+ *   python3 -m backfill_week.tools.apply_week_plan <monday>            # dry-run
+ *   python3 -m backfill_week.tools.apply_week_plan <monday> --execute  # 반영
  */
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
   if (!devOnly(req, res)) return;
@@ -28,7 +28,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
   // 지금은 사용자가 apply_week_plan.py를 dry-run으로 확인하고 --execute한다.
   // const { spawnSync } = await import('child_process');
   // const py = spawnSync(automationPython(),
-  //   [path.join('db edit functions', 'apply_week_plan.py'), String(week), '--execute'],
+  //   ['-m', 'backfill_week.tools.apply_week_plan', String(week), '--execute'],
   //   { cwd: automationDir(), encoding: 'utf-8' });
   // if (py.status !== 0) return res.status(500).json({ error: py.stderr });
 

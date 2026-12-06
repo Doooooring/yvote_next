@@ -242,7 +242,7 @@ export default function Board() {
     }
     setSubmitMsg(
       `저장됨: ${result.saved} (create ${result.creates} · append ${result.appends}) — ` +
-        `검수: python "db edit functions/apply_week_plan.py" ${monday} → --execute`,
+        `검수: python3 -m backfill_week.tools.apply_week_plan ${monday} → --execute`,
     );
   }, [weekPlan, week.data, unassigned, assignments, drafts, itemsById, partyNames, monday, terms.data]);
 
